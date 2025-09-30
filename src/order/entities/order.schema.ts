@@ -1,40 +1,41 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types, Schema as MongooseSchema } from 'mongoose';
-import { Product } from '../../product/entities/product.schema';
+import { Document, Types } from 'mongoose';
 
 export type OrderDocument = Order & Document;
 
-@Schema({ _id: false })
-export class OrderItem {
-  @Prop({
-    type: MongooseSchema.Types.ObjectId,
-    ref: Product.name,
-    required: true,
-  })
-  productId: Types.ObjectId;
+@Schema({ timestamps: true })
+export class OrderProduct {
+  @Prop({ type: Types.ObjectId, ref: 'Product', required: true })
+  product: Types.ObjectId;
 
-  @Prop({ required: true, min: 1 })
+  @Prop({ required: true })
+  name: string; 
+
+  @Prop({ required: true })
+  sku: string; 
+
+  @Prop({ required: true })
+  price: number; 
+
+  @Prop({ required: true, default: 1 })
   quantity: number;
-
-  @Prop({ required: true, min: 0 })
-  priceAtOrder: number;
 }
 
-const OrderItemSchema = SchemaFactory.createForClass(OrderItem);
+export const OrderProductSchema = SchemaFactory.createForClass(OrderProduct);
 
 @Schema({ timestamps: true })
 export class Order {
-  @Prop({ required: true, unique: true, index: true })
+  @Prop({ required: true, unique: true })
   identifier: string;
 
-  @Prop({ required: true, trim: true })
+  @Prop({ required: true })
   clientName: string;
 
-  @Prop({ required: true, min: 0 })
-  total: number;
+  @Prop({ type: [OrderProductSchema], default: [] })
+  products: OrderProduct[];
 
-  @Prop({ type: [OrderItemSchema], required: true })
-  products: OrderItem[];
+  @Prop({ required: true, default: 0 })
+  total: number;
 }
 
 export const OrderSchema = SchemaFactory.createForClass(Order);

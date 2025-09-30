@@ -1,7 +1,7 @@
 import { IsNotEmpty, IsInt, IsMongoId, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 
-export class OrderItemDto {
+export class CreateOrderProductDto {
   @IsNotEmpty({ message: 'Product ID is required.' })
   @IsMongoId({ message: 'Product ID must be a valid Mongo ID.' })
   productId: string;

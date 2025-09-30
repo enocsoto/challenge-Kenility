@@ -1,50 +1,47 @@
 import {
   Controller,
   Post,
-  Get,
   Body,
+  UseGuards,
+  Get,
   Param,
   Put,
-  UseGuards,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import { CreateOrderDto, UpdateOrderDto } from './dto';
-import { JwtAuthGuard } from '../auth/guard/auth.guard';
+import { CreateOrderDto } from './dto/create-order.dto';
+import { UpdateOrderDto } from './dto/update-order.dto';
+import { JwtAuthGuard } from 'src/auth/guard/auth.guard';
 import { OrderService } from './order.service';
-import { IsMongoIdPipe } from '../pipes/mongo-id.pipe';
 
 @UseGuards(JwtAuthGuard)
 @Controller('orders')
 export class OrderController {
   constructor(private readonly ordersService: OrderService) {}
-
+  
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async create(@Body() createOrderDto: CreateOrderDto) {
-    return this.ordersService.create(createOrderDto);
+  async create(@Body() createDto: CreateOrderDto) {
+    return this.ordersService.create(createDto);
+  }
+
+  @Get(':id')
+  async findOne(@Param('id') id: string) {
+    return this.ordersService.findById(id);
   }
 
   @Put(':id')
-  async update(
-    @Param('id', IsMongoIdPipe) id: string,
-    @Body() updateOrderDto: UpdateOrderDto,
-  ) {
-    return this.ordersService.update(id, updateOrderDto);
+  async update(@Param('id') id: string, @Body() updateDto: UpdateOrderDto) {
+    return this.ordersService.update(id, updateDto);
   }
 
-  @Get('reports/total-sales-last-month')
+  @Get('stats/total-sales-last-month')
   async getTotalSalesLastMonth() {
     return this.ordersService.getTotalSalesLastMonth();
   }
 
-  @Get('reports/highest-total-order')
+  @Get('stats/highest-total-order')
   async getHighestTotalOrder() {
     return this.ordersService.getHighestTotalOrder();
-  }
-
-  @Get(':id')
-  async findOne(@Param('id', IsMongoIdPipe) id: string) {
-    return this.ordersService.findOne(id);
   }
 }

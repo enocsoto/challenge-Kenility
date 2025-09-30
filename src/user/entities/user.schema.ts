@@ -14,6 +14,9 @@ export class User {
   })
   email: string;
 
+  @Prop({ required: true, trim: true, lowercase: true })
+  name: string;
+
   @Prop({ required: true })
   password: string;
 

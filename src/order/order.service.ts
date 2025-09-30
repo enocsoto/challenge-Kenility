@@ -1,163 +1,153 @@
 import {
   Injectable,
-  InternalServerErrorException,
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { CreateOrderDto } from './dto/create-order.dto';
-import { Order, OrderDocument, OrderItem } from './entities/order.schema';
-import { ProductService } from 'src/product/product.service';
-import { ProductDocument } from 'src/product/entities/product.schema';
-import { UpdateOrderDto } from './dto';
+import { CreateOrderDto, UpdateOrderDto, TotalSalesLastMonth } from './dto';
+import { Order, OrderDocument, OrderProduct } from './entities/order.schema';
+import { Product, ProductDocument } from '../product/entities/product.schema';
+import { OrderItem } from './types/order-item.type';
+import { PriceItem } from './types/product.type';
+import { HighestTotalOrder } from './dto/response/total-sales-last-month.response.dto';
+import { handleMongoDuplicateKeyError } from '../pipes/utils/error.utils';
 
 @Injectable()
 export class OrderService {
   constructor(
     @InjectModel(Order.name) private orderModel: Model<OrderDocument>,
-    private readonly productsService: ProductService,
+    @InjectModel(Product.name) private productModel: Model<ProductDocument>,
   ) {}
 
-  private generateUniqueIdentifier(): string {
-    return `ORD-${Date.now()}-${Math.floor(Math.random() * 900) + 100}`;
-  }
+  private async fetchProductsSnapshot(items: OrderItem[]) {
+    const ids = items.map((item) => new Types.ObjectId(item.productId));
+    const products: ProductDocument[] = await this.productModel
+      .find({ _id: { $in: ids } })
+      .lean();
 
-  async create(createOrderDto: CreateOrderDto): Promise<OrderDocument> {
-    const productIds = createOrderDto.products.map((p) => p.productId);
+    const map = new Map<string, any>();
+    products.forEach((product) => map.set(String(product._id), product));
 
-    // Obtener todos los productos necesarios
-    const products: ProductDocument[] =
-      await this.productsService.findProductsByIds(productIds);
+    const orderProducts = items.map((item) => {
+      const product = map.get(item.productId);
+      if (!product)
+        throw new NotFoundException(`Product ${item.productId} not found`);
 
-    if (products.length !== productIds.length) {
-      throw new BadRequestException(
-        'One or more products specified in the order do not exist.',
-      );
-    }
-
-    const productMap = new Map(products.map((p) => [p.id.toString(), p]));
-    let total = 0;
-    const orderItems: OrderItem[] = [];
-
-    for (const item of createOrderDto.products) {
-      const product: ProductDocument | undefined = productMap.get(
-        item.productId,
-      );
-      if (!product) {
-        throw new BadRequestException(
-          `Product with ID "${item.productId}" does not exist.`,
-        );
-      }
-
-      const priceAtOrder = product.price;
-      const itemTotal = priceAtOrder * item.quantity;
-      total += itemTotal;
-
-      orderItems.push({
-        productId: new Types.ObjectId(item.productId),
+      return {
+        product: product._id,
         name: product.name,
         sku: product.sku,
-        priceAtOrder: priceAtOrder,
+        price: product.price,
         quantity: item.quantity,
-      } as OrderItem);
-    }
+      };
+    });
+
+    return orderProducts;
+  }
+
+  private computeTotal(orderProducts: PriceItem[]): number {
+    return orderProducts.reduce(
+      (acc, item) => acc + item.price * item.quantity,
+      0,
+    );
+  }
+
+  async create(createDto: CreateOrderDto): Promise<Order> {
+    if (!createDto.products || !createDto.products.length)
+      throw new BadRequestException('Order must contain at least one product');
 
     try {
-      const createdOrder = new this.orderModel({
-        identifier: this.generateUniqueIdentifier(),
-        clientName: createOrderDto.clientName,
-        total: total,
-        products: orderItems,
+      const items: OrderItem[] = createDto.products.map((product) => ({
+        productId: product.productId,
+        quantity: product.quantity,
+      }));
+
+      const orderProducts = await this.fetchProductsSnapshot(items);
+
+      const total = this.computeTotal(orderProducts);
+
+      const created: OrderDocument = new this.orderModel({
+        identifier: createDto.identifier,
+        clientName: createDto.clientName,
+        products: orderProducts,
+        total,
       });
 
-      return createdOrder.save();
+      return created.save();
     } catch (error) {
-      throw new InternalServerErrorException(
-        `Error creating order: ${error.message}`,
-      );
+      throw handleMongoDuplicateKeyError(error, 'Order');
     }
   }
 
-  async findOne(id: string): Promise<OrderDocument> {
-    const order = await this.orderModel.findById(id).exec();
-
-    if (!order) {
-      throw new NotFoundException(`Order with ID "${id}" not found.`);
-    }
-    return order;
-  }
-
-  async update(
-    id: string,
-    updateOrderDto: UpdateOrderDto,
-  ): Promise<OrderDocument> {
-    const updatedOrder = await this.orderModel
-      .findByIdAndUpdate(id, updateOrderDto, { new: true })
-      .exec();
-
-    if (!updatedOrder) {
-      throw new NotFoundException(`Order with ID "${id}" not found.`);
-    }
-    return updatedOrder;
-  }
-
-  async getTotalSalesLastMonth(): Promise<{ totalSales: number }> {
-    const oneMonthAgo = new Date();
-    oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
-
+  async findById(id: string): Promise<OrderDocument> {
     try {
-      const result = await this.orderModel
-        .aggregate([
-          {
-            $match: {
-              createdAt: { $gte: oneMonthAgo },
-            },
-          },
-          {
-            $group: {
-              _id: null,
-              totalSales: { $sum: '$total' },
-            },
-          },
-          {
-            $project: {
-              _id: 0,
-              totalSales: 1,
-            },
-          },
-        ])
+      const doc: OrderDocument | null = await this.orderModel
+        .findById(id)
+        .populate('products.product')
         .exec();
 
-      return { totalSales: result.length > 0 ? result[0].totalSales : 0 };
+      if (!doc) throw new NotFoundException('Order not found');
+
+      return doc;
     } catch (error) {
-      throw new InternalServerErrorException(
-        `Error generating sales report: ${error.message}`,
-      );
+      throw new BadRequestException(error.message);
     }
   }
 
-  async getHighestTotalOrder(): Promise<OrderDocument> {
+  async update(id: string, updateDto: UpdateOrderDto): Promise<OrderDocument> {
     try {
-      const result = await this.orderModel
-        .aggregate([
-          {
-            $sort: { total: -1 },
-          },
-          {
-            $limit: 1,
-          },
-        ])
-        .exec();
+      const order: OrderDocument = await this.findById(id);
 
-      if (result.length === 0) throw new NotFoundException('No orders found.');
+      if (!order) throw new NotFoundException('Order not found');
 
-      return this.orderModel.hydrate(result[0]);
+      if (updateDto.clientName) order.clientName = updateDto.clientName;
+
+      if (updateDto.products && updateDto.products.length > 0) {
+        const items = updateDto.products.map((product) => ({
+          productId: product.productId,
+          quantity: product.quantity,
+        }));
+        const orderProducts: OrderProduct[] =
+          await this.fetchProductsSnapshot(items);
+        order.products = orderProducts;
+        order.total = this.computeTotal(orderProducts);
+      }
+
+      return order.save();
     } catch (error) {
-      if (error instanceof NotFoundException) throw error;
-      throw new InternalServerErrorException(
-        `Error finding highest order: ${error.message}`,
-      );
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async getTotalSalesLastMonth(): Promise<TotalSalesLastMonth> {
+    try {
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+      const res = await this.orderModel.aggregate([
+        { $match: { createdAt: { $gte: thirtyDaysAgo } } },
+        { $group: { _id: null, totalSold: { $sum: '$total' } } },
+      ]);
+
+      const totalSold: TotalSalesLastMonth = res[0]?.totalSold ?? 0;
+      return totalSold;
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
+  }
+
+  async getHighestTotalOrder(): Promise<HighestTotalOrder> {
+    try {
+      const res = await this.orderModel
+        .findOne()
+        .sort({ total: -1 })
+        .limit(1)
+        .lean();
+      if (!res) throw new NotFoundException('No orders found');
+      return res;
+    } catch (error) {
+      throw new BadRequestException(error.message);
     }
   }
 }

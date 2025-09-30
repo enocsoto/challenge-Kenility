@@ -31,9 +31,7 @@ export class UserService {
 
   async createUser(createUserDto: CreateUserDto): Promise<UserDocument> {
     try {
-      const { email, password } = createUserDto;
-      email.toLowerCase();
-      const user = await this.userModel.create({ email, password });
+      const user : UserDocument = await this.userModel.create(createUserDto);
       return user;
     } catch (error) {
       throw handleMongoDuplicateKeyError(error, 'User');
