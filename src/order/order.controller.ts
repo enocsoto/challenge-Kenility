@@ -5,9 +5,9 @@ import {
   UseGuards,
   Get,
   Param,
-  Put,
   HttpCode,
   HttpStatus,
+  Patch,
 } from '@nestjs/common';
 import { CreateOrderDto, UpdateOrderDto } from './dto';
 import { JwtAuthGuard } from 'src/auth/guard/auth.guard';
@@ -37,7 +37,7 @@ export class OrderController {
     return this.ordersService.findById(id);
   }
 
-  @Put(':id')
+  @Patch(':id')
   async update(
     @Param('id') id: string, 
     @Body() updateDto: UpdateOrderDto,

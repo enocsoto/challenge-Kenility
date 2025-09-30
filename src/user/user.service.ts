@@ -19,7 +19,10 @@ export class UserService {
 
   async findUser(id: string) {
     try {
-      const user = await this.userModel.findById(id).exec();
+      const user = await this.userModel
+        .findById(id)
+        .where({ isActive: true })
+        .exec();
 
       if (!user) throw new NotFoundException('User not found');
 
@@ -39,12 +42,12 @@ export class UserService {
   }
 
   async revokeUser(id: string): Promise<boolean> {
+    const updateOperation = { isActive: false };
     try {
-      const result = await this.userModel.updateOne(
-        { isActive: false },
-        { where: { id } },
-      );
-      if (result.matchedCount === 0) {
+      const result = await this.userModel
+        .findOneAndUpdate({ _id: id }, updateOperation, { new: true })
+        .exec();;
+      if (!result) {
         throw new NotFoundException(`User with ID "${id}" not found.`);
       }
 
@@ -75,5 +78,9 @@ export class UserService {
     const isMatch = await bcrypt.compare(pass, user.password);
     if (!isMatch) return null;
     return user;
+  }
+  async findAllUsers(): Promise<UserDocument[]> {
+    const users = await this.userModel.find().exec();
+    return users;
   }
 }

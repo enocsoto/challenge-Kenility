@@ -43,9 +43,4 @@ export class AuthService {
     const { password, ...result } = user.toObject();
     return result as UserDocument;
   }
-
-  async profile(user: UserDocument) {
-    const { password, ...result } = user.toObject();
-    return result;
-  }
 }

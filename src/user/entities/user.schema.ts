@@ -1,9 +1,21 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 import * as bcrypt from 'bcryptjs';
+import { UserRole } from '../enums/roles.enum';
 
 export type UserDocument = User & Document;
-@Schema({ timestamps: true })
+@Schema({
+  timestamps: true,
+  toJSON: {
+    transform: (doc, ret) => {
+      const transformedRet: any = ret;
+      transformedRet.id = transformedRet._id;
+      delete transformedRet._id;
+      delete transformedRet.__v;
+      delete transformedRet.password;
+    },
+  },
+})
 export class User {
   @Prop({
     required: true,
@@ -20,8 +32,18 @@ export class User {
   @Prop({ required: true })
   password: string;
 
-  @Prop({ default: 'client' })
-  role: string;
+  @Prop({
+    type: String,
+    enum: [UserRole.Admin, UserRole.Client],
+    default: UserRole.Client,
+  })
+  role: UserRole;
+
+  @Prop({ 
+    default: true,
+    required: true,
+   })
+  isActive: boolean;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
