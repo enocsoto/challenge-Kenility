@@ -15,7 +15,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { CreateProductDto, ProductQueryDto } from './dto';
 import { ProductService } from './product.service';
 import { JwtAuthGuard } from '../auth/guard/auth.guard';
-import { IsMongoIdPipe } from '../pipes/mongo-id.pipe';
+import { IsMongoIdPipe } from '../common/pipes/mongo-id.pipe';
 import { ApiBearerAuth, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 @ApiTags('Products')

@@ -1,13 +1,14 @@
 import {
   InternalServerErrorException,
   ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
 
 /**
- * Filtra y maneja los errores de Mongoose/MongoDB,
- * especialmente el error de duplicidad de clave única (code 11000).
- * * @param error El objeto de error capturado.
- * @param entityName Nombre de la entidad (ej: 'Product', 'User') para el mensaje.
+ * Filters and handles Mongoose/MongoDB errors, 
+ * specifically the unique key duplication error (code 11000).
+ * * @param error The captured error object.
+ * @param entityName The name of the entity (e.g., 'Product', 'User') for the error message.
  */
 export const handleMongoDuplicateKeyError = (
   error: any,
@@ -25,6 +26,8 @@ export const handleMongoDuplicateKeyError = (
       `${entityName} already exists with the given ${duplicatedField}.`,
     );
   }
-
+  if (error.status === 400) {
+    throw new BadRequestException(error.message);
+  }
   throw new InternalServerErrorException(`Database error: ${error.message}`);
 };

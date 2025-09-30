@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { User, UserDocument } from './entities/user.schema';
-import { handleMongoDuplicateKeyError } from '../pipes/utils/error.utils';
+import { handleMongoDuplicateKeyError } from '../common/pipes/utils/error.utils';
 
 @Injectable()
 export class UserService {

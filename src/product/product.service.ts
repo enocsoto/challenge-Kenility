@@ -8,7 +8,7 @@ import { Model } from 'mongoose';
 import { CreateProductDto } from './dto/create-product.dto';
 import { ProductQueryDto } from './dto/product-query.dto';
 import { Product, ProductDocument } from './entities/product.schema';
-import { handleMongoDuplicateKeyError } from '../pipes/utils/error.utils';
+import { handleMongoDuplicateKeyError } from '../common/pipes/utils/error.utils';
 
 @Injectable()
 export class ProductService {

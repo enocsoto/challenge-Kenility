@@ -1,4 +1,4 @@
-export type OrderProduct = {
+export type OrderProductType = {
   product: any;
   name: any;
   sku: any;
@@ -6,7 +6,7 @@ export type OrderProduct = {
   quantity: number;
 };
 
-export type PriceItem = {
+export type PriceItemType = {
   price: number;
   quantity: number;
 };

@@ -9,10 +9,10 @@ import * as mongoose from 'mongoose';
 @Injectable()
 export class IsMongoIdPipe implements PipeTransform<string, string> {
   /**
-   * Valida si el valor proporcionado es un ObjectId válido de MongoDB.
-   * @param value El ID de cadena a validar.
-   * @param metadata Metadatos del argumento.
-   * @returns El ID si es válido.
+   * Validates if the provided value is a valid MongoDB ObjectId.
+   * @param value The string ID to validate.
+   * @param metadata Argument metadata.
+   * @returns The ID if it is valid.
    */
   transform(value: string, _metadata: ArgumentMetadata): string {
     if (!mongoose.Types.ObjectId.isValid(value)) {

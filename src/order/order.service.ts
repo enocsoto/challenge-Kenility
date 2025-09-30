@@ -9,9 +9,10 @@ import { CreateOrderDto, UpdateOrderDto, TotalSalesLastMonth } from './dto';
 import { Order, OrderDocument, OrderProduct } from './entities/order.schema';
 import { Product, ProductDocument } from '../product/entities/product.schema';
 import { OrderItem } from './types/order-item.type';
-import { PriceItem } from './types/product.type';
+import { OrderProductType, PriceItemType } from './types/product.type';
 import { HighestTotalOrder } from './dto/response/total-sales-last-month.response.dto';
-import { handleMongoDuplicateKeyError } from '../pipes/utils/error.utils';
+import { handleMongoDuplicateKeyError } from '../common/pipes/utils/error.utils';
+import { UserPayload } from '../auth/dto/user-payload.dto';
 
 @Injectable()
 export class OrderService {
@@ -20,7 +21,7 @@ export class OrderService {
     @InjectModel(Product.name) private productModel: Model<ProductDocument>,
   ) {}
 
-  private async fetchProductsSnapshot(items: OrderItem[]) {
+  private async fetchProductsSnapshot(items: OrderItem[]): Promise<OrderProductType[]> {
     const ids = items.map((item) => new Types.ObjectId(item.productId));
     const products: ProductDocument[] = await this.productModel
       .find({ _id: { $in: ids } })
@@ -46,18 +47,25 @@ export class OrderService {
     return orderProducts;
   }
 
-  private computeTotal(orderProducts: PriceItem[]): number {
+  private computeTotal(orderProducts: PriceItemType[]): number {
     return orderProducts.reduce(
       (acc, item) => acc + item.price * item.quantity,
       0,
     );
   }
 
-  async create(createDto: CreateOrderDto): Promise<Order> {
+  async create(createDto: CreateOrderDto, user: UserPayload): Promise<Order> {
     if (!createDto.products || !createDto.products.length)
       throw new BadRequestException('Order must contain at least one product');
 
     try {
+      const existingOrder = await this.orderModel.findOne({
+        identifier: createDto.identifier,
+      });
+
+      if (existingOrder)
+        throw new BadRequestException('Order already exists');
+      
       const items: OrderItem[] = createDto.products.map((product) => ({
         productId: product.productId,
         quantity: product.quantity,
@@ -69,9 +77,10 @@ export class OrderService {
 
       const created: OrderDocument = new this.orderModel({
         identifier: createDto.identifier,
-        clientName: createDto.clientName,
+        clientName: user.name,
         products: orderProducts,
         total,
+        userId: user.id,
       });
 
       return created.save();
@@ -83,7 +92,7 @@ export class OrderService {
   async findById(id: string): Promise<OrderDocument> {
     try {
       const doc: OrderDocument | null = await this.orderModel
-        .findById(id)
+        .findOne({identifier: id})
         .populate('products.product')
         .exec();
 
@@ -95,12 +104,14 @@ export class OrderService {
     }
   }
 
-  async update(id: string, updateDto: UpdateOrderDto): Promise<OrderDocument> {
+  async update(id: string, updateDto: UpdateOrderDto, user: UserPayload): Promise<OrderDocument> {
     try {
       const order: OrderDocument = await this.findById(id);
 
       if (!order) throw new NotFoundException('Order not found');
-
+      if (!order.userId) {
+        order.userId = new Types.ObjectId(user?.id);
+      }
       if (updateDto.clientName) order.clientName = updateDto.clientName;
 
       if (updateDto.products && updateDto.products.length > 0) {

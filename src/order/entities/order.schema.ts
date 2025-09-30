@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+import { User } from '../../user/entities/user.schema';
 
 export type OrderDocument = Order & Document;
 
@@ -30,6 +31,9 @@ export class Order {
 
   @Prop({ required: true })
   clientName: string;
+
+  @Prop({ type: Types.ObjectId, ref: User.name, required: true })
+  userId: Types.ObjectId;
 
   @Prop({ type: [OrderProductSchema], default: [] })
   products: OrderProduct[];
