@@ -80,4 +80,16 @@ export class ProductService {
       );
     }
   }
+  async findProductsByIds(ids: string[]): Promise<ProductDocument[]> {
+    try {
+      const products = await this.productModel
+        .find({ _id: { $in: ids } })
+        .exec();
+      return products;
+    } catch (error) {
+      throw new InternalServerErrorException(
+        `Error during batch product retrieval: ${error.message}`,
+      );
+    }
+  }
 }

@@ -2,12 +2,12 @@ import { IsNotEmpty, IsInt, IsMongoId, Min } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class OrderItemDto {
-  @IsNotEmpty()
-  @IsMongoId({ message: 'El ID del producto debe ser un ID de Mongo válido.' })
+  @IsNotEmpty({ message: 'Product ID is required.' })
+  @IsMongoId({ message: 'Product ID must be a valid Mongo ID.' })
   productId: string;
 
   @Type(() => Number)
-  @IsInt({ message: 'La cantidad debe ser un número entero.' })
-  @Min(1, { message: 'La cantidad mínima es 1.' })
+  @IsInt({ message: 'Quantity must be an integer.' })
+  @Min(1, { message: 'Minimum quantity is 1.' })
   quantity: number;
 }
