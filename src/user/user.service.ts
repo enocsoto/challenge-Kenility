@@ -1,14 +1,13 @@
 import * as bcrypt from 'bcryptjs';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { CreateUserDto } from './dto/create-user.dto';
 import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto';
 import { User, UserDocument } from './entities/user.schema';
-import { handleMongoDuplicateKeyError } from '../common/pipes/utils/error.utils';
+import { Model } from 'mongoose';
 
 @Injectable()
 export class UserService {
@@ -19,9 +18,12 @@ export class UserService {
 
   async findUser(id: string) {
     try {
-       const user = await this.userModel.findById(id).exec(); 
-        
-       if (!user) throw new NotFoundException('User not found');
+      const user = await this.userModel.findOne({
+        where: {
+          id,
+        },
+      });
+      if (!user) throw new NotFoundException('User not found');
 
       return user;
     } catch (error) {
@@ -29,14 +31,14 @@ export class UserService {
     }
   }
 
-  async createUser(createUserDto: CreateUserDto): Promise<UserDocument>{
+  async createUser(createUserDto: CreateUserDto): Promise<UserDocument> {
     try {
       const { email, password } = createUserDto;
       email.toLowerCase();
       const user = await this.userModel.create({ email, password });
       return user;
     } catch (error) {
-      throw handleMongoDuplicateKeyError(error, 'User');
+      throw new InternalServerErrorException(error.message);
     }
   }
 
