@@ -9,3 +9,28 @@ services:
       - "${DB_PORT}:27017"
     volumes:
       - ./mongo:/data/db
+    networks:
+      - app-network
+
+  api:
+    depends_on:
+      - db
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: product-order-api
+    container_name: challenge-api
+    ports:
+      - "${PORT_APP}:3001"
+    environment:
+      PORT_APP: ${PORT_APP}
+      MONGODB_URI: mongodb://db:27017/${DB_NAME}
+      DATABASE_NAME: ${DATABASE_NAME}
+      JWT_SECRET: ${JWT_SECRET}
+      ACCESS_TOKEN_VALIDITY_DURATION_IN_SEC: ${ACCESS_TOKEN_VALIDITY_DURATION_IN_SEC}
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

@@ -4,4 +4,4 @@ package-lock.json
 dist
 .git
 .gitignore
-/postgres-data
+mongo
