@@ -1,21 +1,30 @@
-import { IsString, IsNotEmpty, IsNumber, IsUrl, Min } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsNumber,
+  IsUrl,
+  Min,
+  MinLength,
+  IsOptional,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateProductDto {
-  @IsNotEmpty({ message: 'El nombre del producto no puede estar vacío.' })
-  @IsString({ message: 'El nombre debe ser una cadena de texto.' })
+  @IsNotEmpty({ message: 'Product name cannot be empty.' })
+  @IsString({ message: 'Name must be a string.' })
+  @MinLength(3, { message: 'Name must have at least 3 characters.' })
   name: string;
 
-  @IsNotEmpty({ message: 'El SKU es obligatorio.' })
-  @IsString({ message: 'El SKU debe ser una cadena de texto.' })
+  @IsNotEmpty({ message: 'SKU is required.' })
+  @IsString({ message: 'SKU must be a string.' })
   sku: string;
 
-  @IsUrl({}, { message: 'La imagen debe ser una URL válida.' })
-  @IsNotEmpty({ message: 'La URL de la imagen no puede estar vacía.' })
-  picture: string;
+  @IsOptional()
+  @IsUrl({}, { message: 'Picture must be a valid URL.' })
+  picture?: string;
 
   @Type(() => Number)
-  @IsNumber({}, { message: 'El precio debe ser un valor numérico.' })
-  @Min(0, { message: 'El precio no puede ser negativo.' })
+  @IsNumber({}, { message: 'Price must be a numeric value.' })
+  @Min(0, { message: 'Price cannot be negative.' })
   price: number;
 }

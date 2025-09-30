@@ -3,30 +3,30 @@ import { Type } from 'class-transformer';
 
 export class ProductQueryDto {
   @Type(() => Number)
-  @IsInt()
-  @Min(1)
+  @IsInt({ message: 'Page must be an integer.' })
+  @Min(1, { message: 'Page must be greater than or equal to 1.' })
   @IsOptional()
   page?: number = 1;
 
   @Type(() => Number)
-  @IsInt()
-  @Min(1)
+  @IsInt({ message: 'Limit must be an integer.' })
+  @Min(1, { message: 'Limit must be greater than or equal to 1.' })
   @IsOptional()
   limit?: number = 10;
 
-  @IsString()
+  @IsString({ message: 'Sort field must be a string.' })
   @IsIn(['name', 'sku', 'price', '-name', '-sku', '-price'], {
     message:
-      'El campo de ordenamiento debe ser name, sku, price, o su versión descendente (-campo).',
+      'The sort field must be one of: name, sku, price, or their descending version (-field).',
   })
   @IsOptional()
   sort?: string = 'name';
 
-  @IsString()
+  @IsString({ message: 'Name must be a string for search criteria.' })
   @IsOptional()
   name?: string;
 
-  @IsString()
+  @IsString({ message: 'SKU must be a string for exact match search.' })
   @IsOptional()
   skuExact?: string;
 }

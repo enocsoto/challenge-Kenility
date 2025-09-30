@@ -1,34 +1,51 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  UploadedFile,
+  UseInterceptors,
+  HttpStatus,
+  HttpCode,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { CreateProductDto, ProductQueryDto } from './dto';
 import { ProductService } from './product.service';
-import { CreateProductDto } from './dto/create-product.dto';
-import { UpdateProductDto } from './dto/update-product.dto';
+import { JwtAuthGuard } from '../auth/guard/auth.guard';
+import { IsMongoIdPipe } from '../pipes/mongo-id.pipe';
 
-@Controller('product')
+@UseGuards(JwtAuthGuard)
+@Controller('products')
 export class ProductController {
-  constructor(private readonly productService: ProductService) {}
+  constructor(private readonly productsService: ProductService) {}
 
   @Post()
-  create(@Body() createProductDto: CreateProductDto) {
-    return this.productService.create(createProductDto);
-  }
+  @UseInterceptors(FileInterceptor('picture'))
+  @HttpCode(HttpStatus.CREATED)
+  async create(
+    @Body() createProductDto: CreateProductDto,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    const pictureUrl = file
+      ? `/uploads/${file?.fieldname}`
+      : createProductDto.picture;
 
-  @Get()
-  findAll() {
-    return this.productService.findAll();
+    return this.productsService.create({
+      ...createProductDto,
+      picture: pictureUrl,
+    });
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.productService.findOne(+id);
+  async findOne(@Param('id', IsMongoIdPipe) id: string) {
+    return this.productsService.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateProductDto: UpdateProductDto) {
-    return this.productService.update(+id, updateProductDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.productService.remove(+id);
+  @Get()
+  async findFiltered(@Query() query: ProductQueryDto) {
+    return this.productsService.findAndFilter(query);
   }
 }

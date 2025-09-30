@@ -6,7 +6,7 @@ import { ConfigService } from '@nestjs/config';
 import { UserDocument } from '../../user/entities/user.schema';
 
 interface JwtPayload {
-  sub: string; 
+  sub: string;
   email: string;
   role: string;
   iat: number;
