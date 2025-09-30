@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 
 /**
- * Filters and handles Mongoose/MongoDB errors, 
+ * Filters and handles Mongoose/MongoDB errors,
  * specifically the unique key duplication error (code 11000).
  * * @param error The captured error object.
  * @param entityName The name of the entity (e.g., 'Product', 'User') for the error message.

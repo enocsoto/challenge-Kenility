@@ -29,15 +29,7 @@ import { JwtStrategy } from './strategies/jwt.strategies';
     UserModule,
   ],
   controllers: [AuthController],
-  providers: [
-    AuthService,
-    JwtStrategy, 
-  ],
-  exports: [
-    AuthService,
-    JwtModule,
-    PassportModule,
-    JwtStrategy,
-  ],
+  providers: [AuthService, JwtStrategy],
+  exports: [AuthService, JwtModule, PassportModule, JwtStrategy],
 })
 export class AuthModule {}

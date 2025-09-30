@@ -34,7 +34,7 @@ export class UserService {
 
   async createUser(createUserDto: CreateUserDto): Promise<UserDocument> {
     try {
-      const user : UserDocument = await this.userModel.create(createUserDto);
+      const user: UserDocument = await this.userModel.create(createUserDto);
       return user;
     } catch (error) {
       throw handleMongoDuplicateKeyError(error, 'User');
@@ -46,7 +46,7 @@ export class UserService {
     try {
       const result = await this.userModel
         .findOneAndUpdate({ _id: id }, updateOperation, { new: true })
-        .exec();;
+        .exec();
       if (!result) {
         throw new NotFoundException(`User with ID "${id}" not found.`);
       }

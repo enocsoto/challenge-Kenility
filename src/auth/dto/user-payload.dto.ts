@@ -1,9 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UserPayload {
-  
   id: string;
-  
+
   @ApiProperty({ description: 'MongoDB ObjectId del usuario' })
   sub: string;
 

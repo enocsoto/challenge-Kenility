@@ -5,7 +5,7 @@ export class LoginDto {
   @ApiProperty({
     required: true,
     description: 'Email of the user to login.',
-    example: "email@email.com"
+    example: 'email@email.com',
   })
   @IsEmail({}, { message: 'The email format is invalid.' })
   @IsNotEmpty({ message: 'Email is required.' })
@@ -14,7 +14,7 @@ export class LoginDto {
   @ApiProperty({
     required: true,
     description: 'Password of the user to login.',
-    example: "password"
+    example: 'password',
   })
   @MinLength(6, { message: 'Password must be at least 6 characters long.' })
   @IsString({ message: 'Password must be a string.' })

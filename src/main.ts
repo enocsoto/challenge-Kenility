@@ -7,11 +7,11 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const logger = new Logger();
-    const PORT = process.env.PORT_APP ?? 3000;
-    const GLOBAL_PREFIX = 'api';
-    const SWAGGER_PATH = 'docs';
-  
-    app.enableCors({
+  const PORT = process.env.PORT_APP ?? 3000;
+  const GLOBAL_PREFIX = 'api';
+  const SWAGGER_PATH = 'docs';
+
+  app.enableCors({
     origin: true,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,
@@ -33,8 +33,6 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup(`${GLOBAL_PREFIX}/${SWAGGER_PATH}`, app, document);
 
-
-
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -45,10 +43,10 @@ async function bootstrap() {
 
   await app.listen(PORT);
   logger.log(
-    `Application is running on: http://localhost:${PORT}/${GLOBAL_PREFIX}`
+    `Application is running on: http://localhost:${PORT}/${GLOBAL_PREFIX}`,
   );
   logger.log(
-    `Swagger documentation available at: http://localhost:${PORT}/${GLOBAL_PREFIX}/${SWAGGER_PATH}`
+    `Swagger documentation available at: http://localhost:${PORT}/${GLOBAL_PREFIX}/${SWAGGER_PATH}`,
   );
 }
 bootstrap();

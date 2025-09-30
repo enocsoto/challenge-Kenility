@@ -13,18 +13,17 @@ export class CreateOrderDto {
     required: true,
     type: 'string',
     description: 'Unique identifier for the order.',
-    example: '1234567890'
+    example: '1234567890',
   })
   @IsNotEmpty({ message: 'Identifier is required.' })
   @IsString({ message: 'Identifier must be a string.' })
   identifier: string;
 
-
   @ApiProperty({
     required: true,
     type: 'string',
     description: 'Name of the client.',
-    example: 'John Doe'
+    example: 'John Doe',
   })
   @IsNotEmpty({ message: 'Client name is required.' })
   @IsString({ message: 'Client name must be a string.' })

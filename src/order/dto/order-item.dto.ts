@@ -7,7 +7,7 @@ export class CreateOrderProductDto {
     required: true,
     type: 'string',
     description: 'ID of the product.',
-    example: '67392123'
+    example: '67392123',
   })
   @IsNotEmpty({ message: 'Product ID is required.' })
   @IsMongoId({ message: 'Product ID must be a valid Mongo ID.' })
@@ -17,7 +17,7 @@ export class CreateOrderProductDto {
     required: true,
     type: 'number',
     description: 'Quantity of the product.',
-    example: 1
+    example: 1,
   })
   @IsNotEmpty({ message: 'Quantity is required.' })
   @Type(() => Number)

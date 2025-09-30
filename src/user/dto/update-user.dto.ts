@@ -10,7 +10,7 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {
     type: String,
   })
   @IsString({ message: 'Email must be a string' })
-  @IsOptional({ message: 'Email is optional'})
+  @IsOptional({ message: 'Email is optional' })
   email?: string;
 
   @ApiProperty({

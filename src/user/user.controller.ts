@@ -10,10 +10,15 @@ import {
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
-import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Roles } from 'src/auth/decorators/roles.decorator';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { Roles } from '../auth/decorators/roles.decorator';
 import { UserRole } from './enums/roles.enum';
-import { IsMongoIdPipe } from 'src/common/pipes/mongo-id.pipe';
+import { IsMongoIdPipe } from '../common/pipes/mongo-id.pipe';
 //#endregion
 @ApiTags('User')
 @Controller('user')

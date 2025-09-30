@@ -10,13 +10,13 @@ export class OrderProduct {
   product: Types.ObjectId;
 
   @Prop({ required: true })
-  name: string; 
+  name: string;
 
   @Prop({ required: true })
-  sku: string; 
+  sku: string;
 
   @Prop({ required: true })
-  price: number; 
+  price: number;
 
   @Prop({ required: true, default: 1 })
   quantity: number;

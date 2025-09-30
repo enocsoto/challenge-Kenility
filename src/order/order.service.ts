@@ -21,7 +21,9 @@ export class OrderService {
     @InjectModel(Product.name) private productModel: Model<ProductDocument>,
   ) {}
 
-  private async fetchProductsSnapshot(items: OrderItem[]): Promise<OrderProductType[]> {
+  private async fetchProductsSnapshot(
+    items: OrderItem[],
+  ): Promise<OrderProductType[]> {
     const ids = items.map((item) => new Types.ObjectId(item.productId));
     const products: ProductDocument[] = await this.productModel
       .find({ _id: { $in: ids } })
@@ -63,9 +65,8 @@ export class OrderService {
         identifier: createDto.identifier,
       });
 
-      if (existingOrder)
-        throw new BadRequestException('Order already exists');
-      
+      if (existingOrder) throw new BadRequestException('Order already exists');
+
       const items: OrderItem[] = createDto.products.map((product) => ({
         productId: product.productId,
         quantity: product.quantity,
@@ -92,7 +93,7 @@ export class OrderService {
   async findById(id: string): Promise<OrderDocument> {
     try {
       const doc: OrderDocument | null = await this.orderModel
-        .findOne({identifier: id})
+        .findOne({ identifier: id })
         .populate('products.product')
         .exec();
 
@@ -104,7 +105,11 @@ export class OrderService {
     }
   }
 
-  async update(id: string, updateDto: UpdateOrderDto, user: UserPayload): Promise<OrderDocument> {
+  async update(
+    id: string,
+    updateDto: UpdateOrderDto,
+    user: UserPayload,
+  ): Promise<OrderDocument> {
     try {
       const order: OrderDocument = await this.findById(id);
 

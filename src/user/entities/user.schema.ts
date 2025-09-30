@@ -39,10 +39,10 @@ export class User {
   })
   role: UserRole;
 
-  @Prop({ 
+  @Prop({
     default: true,
     required: true,
-   })
+  })
   isActive: boolean;
 }
 
