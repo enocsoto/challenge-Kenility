@@ -1,0 +1,11 @@
+services:
+  db:
+    image: mongo:5
+    restart: always
+    container_name: mongo_db
+    environment:
+      MONGODB_DATABASE: ${DB_NAME}
+    ports:
+      - "${DB_PORT}:27017"
+    volumes:
+      - ./mongo:/data/db
